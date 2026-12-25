@@ -533,6 +533,15 @@
       .dot-cursor.hide { visibility:hidden; }
       .has-dot, .has-dot * { cursor:none !important; }
       .has-dot :is(input,textarea,select) { cursor:auto !important; }
+
+      /* ---- Contact section: 30% smaller ---- */
+      @media (min-width: 768px) { #contact > .container { zoom:.7; } }
+
+      /* ---- Navigation logo: the two images share one spot and cross-fade ---- */
+      .brand { display:grid; }
+      .brand img { grid-area:1/1; height:3rem; width:auto; max-width:12rem; object-fit:contain; object-position:left; transition:opacity .3s; }
+      .logo-scrolled, #main-header.scrolled .logo-top { opacity:0; }
+      #main-header.scrolled .logo-scrolled { opacity:1; }
 </style>
     <script>
       tailwind.config = {
@@ -550,12 +559,21 @@
         }
       }
 
+      // ---- Logo: if the .png is missing, try other file types ----
+      function logoFallback(img) {
+        const types = ['.svg', '.jpg', '.jpeg', '.webp', ''];
+        const i = Number(img.dataset.tried || 0);
+        if (i >= types.length) return;
+        img.dataset.tried = i + 1;
+        img.src = img.dataset.name + types[i];
+      }
+
       // ---- Course Data ----
       const courses = [
         {
           id: 'basics',
           title: 'Programming Basics',
-          age: 'Ages 8-10',
+          age: 'Ages 7-8',
           ageColor: 'bg-amber-100 text-amber-700',
           img: 'photos/cs/1.png',
           imgFallback: 'https://placehold.co/400x250/dbeafe/1e3a8a?text=Basics',
@@ -569,7 +587,7 @@
         {
           id: 'ai',
           title: 'Introduction to AI',
-          age: 'Ages 9-15',
+          age: 'Ages 8-11',
           ageColor: 'bg-purple-100 text-purple-700',
           img: 'photos/cs/2.png',
           imgFallback: 'https://placehold.co/400x250/fef3c7/b45309?text=AI+Intro',
@@ -583,7 +601,7 @@
         {
           id: 'mobile',
           title: 'Mobile App Development',
-          age: 'Ages 12-18',
+          age: 'Ages 12-14',
           ageColor: 'bg-indigo-100 text-indigo-700',
           img: 'photos/cs/3.png',
           imgFallback: 'https://placehold.co/400x250/e0e7ff/3730a3?text=Mobile+Apps',
@@ -597,7 +615,7 @@
         {
           id: 'desktop',
           title: 'Desktop App Development',
-          age: 'Ages 12-18',
+          age: 'Ages 14-16',
           ageColor: 'bg-emerald-100 text-emerald-700',
           img: 'photos/cs/4.png',
           imgFallback: 'https://placehold.co/400x250/d1fae5/047857?text=Desktop+Apps',
@@ -611,7 +629,7 @@
         {
           id: 'genai',
           title: 'Generative AI',
-          age: 'Ages 13-18',
+          age: 'Ages 12-16',
           ageColor: 'bg-pink-100 text-pink-700',
           img: 'photos/cs/5.png',
           imgFallback: 'https://placehold.co/400x250/fce7f3/9d174d?text=Generative+AI',
@@ -649,6 +667,7 @@
         header.before(scrollWatcher);
         const navObserver = new IntersectionObserver((entries) => {
             const isSticky = !entries[0].isIntersecting;
+            header.classList.toggle('scrolled', isSticky);
             header.classList.toggle('bg-white/50', isSticky);
             header.classList.toggle('shadow-lg', isSticky);
             header.classList.toggle('backdrop-blur-xl', isSticky);
@@ -872,7 +891,10 @@
 
     <header id="main-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-4">
         <div class="container mx-auto px-6 flex justify-between items-center">
-            <a href="#" class="text-2xl font-bold text-primary hover:text-indigo-700 transition-colors">CodeWay<span class="text-amber-300">.AI</span></a>
+            <a href="#" class="brand" aria-label="CodeWay.AI">
+                <img src="photos/ud/logo1.png" data-name="photos/ud/logo1" alt="CodeWay.AI" class="logo-scrolled" onerror="logoFallback(this)">
+                <img src="photos/ud/logo2.png" data-name="photos/ud/logo2" alt="CodeWay.AI" class="logo-top" onerror="logoFallback(this)">
+            </a>
             <div class="hidden md:flex items-center space-x-6">
                 <nav class="flex space-x-6">
                     <a href="#hero" class="nav-link text-white hover:text-primary transition-colors font-medium">Home</a>
@@ -978,7 +1000,7 @@
         </section>
 
         <!-- ===================== COURSES ===================== -->
-        <section id="courses" class="sheet py-16 md:py-24 bg-lightbg transition-colors duration-300">
+        <section id="courses" class="sheet py-32 md:py-56 bg-lightbg transition-colors duration-300">
             <div class="container mx-auto px-6">
                 <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-16 scroll-animate animate-up">Our Learning Adventures</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
@@ -987,7 +1009,7 @@
                     <div class="curriculum-card bg-white rounded-xl shadow-md hover:shadow-xl overflow-hidden flex flex-col transition-all duration-300 transform hover:-translate-y-2 scroll-animate animate-up" style="animation-delay: 0.1s;" data-course-id="basics">
                         <div class="card-img"><img src="photos/cs/1.png" alt="Programming Basics" class="w-full h-40 object-cover" onerror="this.src='https://placehold.co/400x250/dbeafe/1e3a8a?text=Basics'"></div>
                         <div class="card-content p-6 flex-grow flex flex-col">
-                            <span class="age-tag inline-block bg-amber-100 text-amber-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 8-12</span>
+                            <span class="age-tag inline-block bg-amber-100 text-amber-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 7-8</span>
                             <h3 class="text-xl font-semibold text-gray-900 mb-2">Programming Basics</h3>
                             <p class="text-gray-600 text-sm flex-grow">Start your coding journey! Learn the key ideas with fun games and challenges.</p>
                         </div>
@@ -997,7 +1019,7 @@
                     <div class="curriculum-card bg-white rounded-xl shadow-md hover:shadow-xl overflow-hidden flex flex-col transition-all duration-300 transform hover:-translate-y-2 scroll-animate animate-up" style="animation-delay: 0.2s;" data-course-id="ai">
                         <div class="card-img"><img src="photos/cs/2.png" alt="Introduction to AI" class="w-full h-40 object-cover" onerror="this.src='https://placehold.co/400x250/fef3c7/b45309?text=AI'"></div>
                         <div class="card-content p-6 flex-grow flex flex-col">
-                            <span class="age-tag inline-block bg-purple-100 text-purple-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 9-15</span>
+                            <span class="age-tag inline-block bg-purple-100 text-purple-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 8-11</span>
                             <h3 class="text-xl font-semibold text-gray-900 mb-2">Introduction to AI</h3>
                             <p class="text-gray-600 text-sm flex-grow">Discover the power of artificial intelligence. Explore how machines learn!</p>
                         </div>
@@ -1007,7 +1029,7 @@
                     <div class="curriculum-card bg-white rounded-xl shadow-md hover:shadow-xl overflow-hidden flex flex-col transition-all duration-300 transform hover:-translate-y-2 scroll-animate animate-up" style="animation-delay: 0.3s;" data-course-id="mobile">
                         <div class="card-img"><img src="photos/cs/3.png" alt="Mobile apps" class="w-full h-40 object-cover" onerror="this.src='https://placehold.co/400x250/e0e7ff/3730a3?text=Mobile'"></div>
                         <div class="card-content p-6 flex-grow flex flex-col">
-                            <span class="age-tag inline-block bg-indigo-100 text-indigo-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 13-14</span>
+                            <span class="age-tag inline-block bg-indigo-100 text-indigo-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 12-14</span>
                             <h3 class="text-xl font-semibold text-gray-900 mb-2">Mobile App Development</h3>
                             <p class="text-gray-600 text-sm flex-grow">Build your own apps! Learn to design and code for smartphones and tablets.</p>
                         </div>
@@ -1017,7 +1039,7 @@
                     <div class="curriculum-card bg-white rounded-xl shadow-md hover:shadow-xl overflow-hidden flex flex-col transition-all duration-300 transform hover:-translate-y-2 scroll-animate animate-up" style="animation-delay: 0.4s;" data-course-id="desktop">
                         <div class="card-img"><img src="photos/cs/4.png" alt="Desktop apps" class="w-full h-40 object-cover" onerror="this.src='https://placehold.co/400x250/d1fae5/047857?text=Desktop'"></div>
                         <div class="card-content p-6 flex-grow flex flex-col">
-                            <span class="age-tag inline-block bg-emerald-100 text-emerald-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 13-18</span>
+                            <span class="age-tag inline-block bg-emerald-100 text-emerald-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 14-16</span>
                             <h3 class="text-xl font-semibold text-gray-900 mb-2">Desktop App Development</h3>
                             <p class="text-gray-600 text-sm flex-grow">Create amazing applications for computers. Dive into desktop software development.</p>
                         </div>
@@ -1030,7 +1052,7 @@
                             <span class="absolute top-2 right-2 bg-pink-500 text-white text-xs font-bold px-2 py-0.5 rounded-full shadow">NEW</span>
                         </div>
                         <div class="card-content p-6 flex-grow flex flex-col">
-                            <span class="age-tag inline-block bg-pink-100 text-pink-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 13-18</span>
+                            <span class="age-tag inline-block bg-pink-100 text-pink-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 12-16</span>
                             <h3 class="text-xl font-semibold text-gray-900 mb-2">Generative AI</h3>
                             <p class="text-gray-600 text-sm flex-grow">Explore LLMs, image generation and prompt engineering to create with AI!</p>
                         </div>
@@ -1041,7 +1063,7 @@
         </section>
 
         <!-- ===================== ABOUT ===================== -->
-        <section id="about" class="sheet py-16 md:py-24 bg-white transition-colors duration-300">
+        <section id="about" class="sheet py-32 md:py-56 bg-white transition-colors duration-300">
             <div class="container mx-auto px-6 flex flex-col md:flex-row items-center gap-12 md:gap-16">
                 <div class="md:w-1/2 scroll-animate animate-left order-2 md:order-1">
                     <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Spark creativity and code your way with CodeWay.AI</h2>
@@ -1059,7 +1081,7 @@
         </section>
 
         <!-- ===================== BENEFITS (Section 4 — NEW) ===================== -->
-        <section id="benefits" class="sheet py-16 md:py-24 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 transition-colors duration-300">
+        <section id="benefits" class="sheet py-32 md:py-56 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 transition-colors duration-300">
             <div class="container mx-auto px-6">
                 <div class="text-center mb-14 scroll-animate animate-up">
                     <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4 relative inline-block">
@@ -1136,7 +1158,7 @@
         </section>
 
         <!-- ===================== PARTNERS ===================== -->
-        <section id="partners" class="sheet py-16 bg-gradient-to-r from-emerald-50 to-teal-50 transition-colors duration-300">
+        <section id="partners" class="sheet py-32 md:py-56 bg-gradient-to-r from-emerald-50 to-teal-50 transition-colors duration-300">
             <div class="container mx-auto px-6">
                 <h2 class="text-3xl font-bold text-center text-gray-800 mb-12 scroll-animate animate-up">Our Partners</h2>
                 <div class="marquee-container">
@@ -1160,7 +1182,7 @@
         </section>
 
         <!-- ===================== GALLERY ===================== -->
-        <section id="gallery" class="sheet py-16 md:py-24 bg-gray-900 transition-colors duration-300">
+        <section id="gallery" class="sheet py-32 md:py-56 bg-gray-900 transition-colors duration-300">
             <div class="container mx-auto px-6">
                 <div class="text-center mb-14 scroll-animate animate-up">
                     <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 relative inline-block">
@@ -1336,7 +1358,7 @@
         </script>
 
         <!-- ===================== CONTACT ===================== -->
-        <section id="contact" class="sheet py-16 md:py-24 transition-colors duration-300">
+        <section id="contact" class="sheet py-24 md:py-40 transition-colors duration-300">
 <div class="px-bg" data-speed="-0.4" style="background-image:url('photos/ud/hero.png')"></div>
              <div class="absolute inset-0 z-0"></div>
              <div class="container mx-auto px-6 relative z-10">
