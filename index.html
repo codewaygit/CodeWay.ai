@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeWay – Unleash Your Coding Superpowers!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      @font-face {
+        font-family: 'LucideIcons';
+        src: url(https://cdn.jsdelivr.net/npm/lucide-static@latest/font/Lucide.ttf) format('truetype');
+      }
+      .lucide-font {
+        font-family: 'LucideIcons';
+        font-size: 1.5rem;
+        line-height: 1;
+        display: inline-block;
+        vertical-align: middle;
+      }
+
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes fadeInUpSlight { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes fadeInUpDramatic { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes fadeInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+      @keyframes backgroundGradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+      @keyframes pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); } 50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); } }
+      @keyframes marquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+
+      .animate-fadeIn { animation: fadeIn 1s ease-out forwards; }
+      .animate-fadeInUp { animation: fadeInUpDramatic 0.9s ease-out forwards; opacity: 0; }
+      .animate-fadeInLeft { animation: fadeInLeft 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; opacity: 0; }
+      .animate-pulse-button { animation: pulse 2.5s infinite cubic-bezier(0.4, 0, 0.6, 1); }
+      .animate-gradient-bg { background-size: 200% 200%; animation: backgroundGradientShift 15s ease infinite; }
+
+      .marquee-container { overflow: hidden; white-space: nowrap; position: relative; }
+      .marquee-content { display: inline-block; padding-left: 100%; animation: marquee 25s linear infinite; }
+      .marquee-content > * { display: inline-block; margin-right: 4rem; vertical-align: middle; }
+
+      html { scroll-behavior: smooth; }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, ::before, ::after { animation-delay: -1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; background-attachment: initial !important; scroll-behavior: auto !important; transition-duration: 0s !important; transition-delay: 0s !important; }
+        .marquee-content, .animate-gradient-bg, .animate-pulse-button { animation: none; }
+        .animate-fadeInUp, .animate-fadeInLeft, .animate-fadeIn { animation-duration: 0.5s !important; animation-name: fadeIn !important; opacity: 0; }
+        .scroll-animate.in-view.animate-up, .scroll-animate.in-view.animate-left { animation: fadeIn 0.5s ease-out forwards !important; }
+        .hover\:scale-110:hover, .hover\:-translate-y-1:hover, .hover\:scale-105:hover { transform: none !important; }
+      }
+
+      /* Hero: image background */
+      #hero {
+        position: relative;
+        overflow: hidden;
+        
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+      }
+
+      /* Portrait video widget — centred on screen, true 9:16 */
+      #portrait-video-widget {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 200;
+        /* Height drives size; width follows 9:16 ratio */
+        height: min(80vh, 640px);
+        width: calc(min(80vh, 640px) * 9 / 16);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 16px 64px rgba(0,0,0,0.65);
+        background: #000;
+        transition: opacity 0.4s ease, transform 0.4s ease;
+      }
+      #portrait-video-widget.hidden-widget {
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, calc(-50% + 30px)) scale(0.95);
+      }
+      /* Iframe fills the widget exactly */
+      #portrait-video-widget iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+      }
+      #portrait-video-widget .widget-close {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        background: rgba(0,0,0,0.55);
+        color: #fff;
+        border: none;
+        border-radius: 50%;
+        width: 26px;
+        height: 26px;
+        font-size: 1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 5;
+        line-height: 1;
+      }
+      #portrait-video-widget .widget-close:hover { background: rgba(0,0,0,0.85); }
+
+      @keyframes videoTabBounce {
+        0%, 100% { transform: translateY(0) scale(1); }
+        30%       { transform: translateY(-8px) scale(1.08); }
+        60%       { transform: translateY(-3px) scale(1.03); }
+      }
+      @keyframes videoTabGlow {
+        0%, 100% { box-shadow: 0 4px 16px rgba(220,38,38,0.5), 0 0 0 0 rgba(220,38,38,0.4); }
+        50%       { box-shadow: 0 6px 24px rgba(220,38,38,0.7), 0 0 0 10px rgba(220,38,38,0); }
+      }
+
+      /* Toggle tab — visible when widget is hidden */
+      #video-toggle-tab {
+        position: fixed;
+        bottom: 24px;
+        left: 24px;
+        z-index: 199;
+        background: #dc2626;
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 8px 14px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 16px rgba(220,38,38,0.5);
+        display: none;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.2s;
+        animation: videoTabBounce 3.2s ease-in-out infinite, videoTabGlow 3.2s ease-in-out infinite;
+      }
+      #video-toggle-tab:hover { background: #b91c1c; }
+      #video-toggle-tab.visible { display: flex; }
+
+      #contact {
+         
+         background-size: cover;
+         background-position: center;
+         background-repeat: no-repeat;
+         position: relative;
+      }
+
+      /* ---- Course Detail Page ---- */
+      #course-detail-page {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: #f8f9fb;
+        overflow-y: auto;
+        font-family: 'Inter', sans-serif;
+      }
+      #course-detail-page.active { display: block; }
+
+      /* Top bar */
+      .cd-topbar {
+        background: #fff;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 0 32px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .cd-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #4f46e5;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 6px 12px;
+        border-radius: 6px;
+        transition: background 0.15s;
+        white-space: nowrap;
+      }
+      .cd-back-btn:hover { background: #eef2ff; }
+      .cd-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.8rem;
+        color: #9ca3af;
+      }
+      .cd-breadcrumb-active { color: #374151; font-weight: 500; }
+
+      /* Hero banner */
+      .cd-hero-banner {
+        position: relative;
+        width: 100%;
+        height: 320px;
+        overflow: hidden;
+      }
+      @media (min-width: 768px) { .cd-hero-banner { height: 400px; } }
+      .cd-hero-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .cd-hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.15) 60%, transparent 100%);
+        display: flex;
+        align-items: flex-end;
+      }
+      .cd-hero-content {
+        padding: 32px 40px;
+        max-width: 900px;
+      }
+      .cd-age-badge {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+        letter-spacing: 0.04em;
+      }
+      .cd-course-title {
+        font-size: clamp(1.6rem, 3vw, 2.4rem);
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.2;
+        margin: 0;
+      }
+
+      /* Body layout */
+      .cd-body {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 32px 24px 60px;
+      }
+      @media (min-width: 900px) {
+        .cd-body { grid-template-columns: 1fr 380px; align-items: start; }
+      }
+
+      /* Cards */
+      .cd-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 24px 28px;
+        margin-bottom: 20px;
+      }
+      .cd-card:last-child { margin-bottom: 0; }
+      .cd-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 16px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid #f3f4f6;
+        border-left: 4px solid #4f46e5;
+        padding-left: 12px;
+      }
+      .cd-card-header svg { opacity: 0.6; flex-shrink: 0; }
+      .cd-description-text {
+        font-size: 0.95rem;
+        color: #4b5563;
+        line-height: 1.75;
+        margin: 0;
+      }
+
+      /* TOC card (sticky on desktop) */
+      .cd-toc-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 24px 28px;
+        position: sticky;
+        top: 72px;
+      }
+      .cd-toc-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .cd-toc-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 8px;
+        border-radius: 8px;
+        transition: background 0.15s;
+      }
+      .cd-toc-item:hover { background: #f9fafb; }
+      .cd-toc-num {
+        flex-shrink: 0;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        font-size: 0.7rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 1px;
+      }
+      .cd-toc-text {
+        font-size: 0.88rem;
+        color: #374151;
+        line-height: 1.5;
+      }
+      .cd-enroll-wrap {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #f3f4f6;
+      }
+      .cd-enroll-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 12px 20px;
+        background: #4f46e5;
+        color: #fff;
+        font-size: 0.95rem;
+        font-weight: 700;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: opacity 0.15s;
+      }
+      .cd-enroll-btn:hover { opacity: 0.88; }
+
+      /* PDF thumbnail overlay */
+      .pdf-thumb-wrapper {
+        position: relative;
+        cursor: pointer;
+        display: block;
+        border-radius: 0.75rem;
+        overflow: hidden;
+      }
+      .pdf-thumb-wrapper .play-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+      }
+      .pdf-thumb-wrapper:hover .play-overlay { background: rgba(0,0,0,0.5); }
+      .pdf-thumb-wrapper .play-overlay svg { width: 64px; height: 64px; fill: white; opacity: 0.9; }
+
+      /* ---- Gallery ---- */
+      #gallery-lightbox {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background: rgba(0,0,0,0.92);
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        animation: fadeIn 0.2s ease;
+      }
+      #gallery-lightbox.open { display: flex; }
+      #gallery-lightbox img {
+        max-width: 90vw;
+        max-height: 80vh;
+        object-fit: contain;
+        border-radius: 12px;
+        box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+        transition: transform 0.3s ease;
+        transform-origin: center center;
+        cursor: zoom-in;
+      }
+      #gallery-lightbox img.zoomed { transform: scale(1.9); cursor: zoom-out; }
+      .gallery-item {
+        overflow: hidden;
+        border-radius: 12px;
+        cursor: pointer;
+        position: relative;
+      }
+      .gallery-item img { transition: transform 0.4s ease; display: block; width: 100%; height: 100%; object-fit: cover; }
+      .gallery-item:hover img { transform: scale(1.07); }
+      .gallery-item .gallery-overlay {
+        position: absolute; inset: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 60%);
+        opacity: 0; transition: opacity 0.3s;
+        display: flex; align-items: flex-end; padding: 14px;
+      }
+      .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+      /* Highlighted keywords */
+      .curriculum-card { cursor: pointer; }
+
+      .highlight-keyword {
+        background: linear-gradient(120deg, #a5f3fc 0%, #6ee7b7 100%);
+        padding: 0 4px;
+        border-radius: 3px;
+        font-weight: 600;
+        color: #065f46;
+      }
+    
+      /* ---- Motion and parallax ---- */
+      .px-bg { position:absolute; inset:-25% 0; background:center/cover no-repeat; pointer-events:none; }
+      [data-speed] { translate:var(--mx,0px) var(--py,0px); will-change:translate; }
+      #contact { overflow:hidden; }
+      .hero-copy { opacity:var(--fade,1); }
+      .glyph { position:absolute; z-index:1; font:700 clamp(2rem,6vw,5rem) ui-monospace,monospace; color:rgba(252,211,77,.3); pointer-events:none; }
+      .animate-fadeInLeft { animation-name:wordRise; animation-timing-function:cubic-bezier(.2,1.4,.4,1); }
+      @keyframes wordRise { from { opacity:0; transform:translateY(.8em) rotate(6deg); filter:blur(8px); } to { opacity:1; transform:none; filter:none; } }
+      .nav-link { position:relative; }
+      .nav-link::after { content:''; position:absolute; left:0; right:0; bottom:-4px; height:2px; background:currentColor; scale:0 1; transition:scale .25s; }
+      .nav-link:hover::after { scale:1; }
+      .card-img { overflow:hidden; }
+      .card-img img { transition:scale .6s; }
+      .curriculum-card:hover .card-img img { scale:1.1; }
+      #mobile-menu:not(.hidden) { animation:fadeInUpSlight .25s; }
+      #course-detail-page.active { animation:fadeIn .3s; }
+      .active .cd-card, .active .cd-toc-card { animation:fadeInUpDramatic .6s backwards; }
+      .active .cd-toc-item { animation:fadeInUpSlight .4s backwards; }
+      .active .cd-hero-img { animation:settle 1.4s ease-out; }
+      @keyframes settle { from { scale:1.15; } }
+      .marquee-content { display:flex; width:max-content; padding-left:0; animation-duration:40s; }
+      .marquee-content > * { flex:none; }
+      .marquee-container:hover .marquee-content { animation-play-state:paused; }
+      @media (prefers-reduced-motion: no-preference) { .gallery-item img { scale:1.16; } }
+      @media (prefers-reduced-motion: reduce) {
+        .marquee-content { flex-wrap:wrap; width:auto; justify-content:center; row-gap:1rem; }
+        .marquee-content > :nth-child(n+7) { display:none; }
+      }
+    
+      /* ---- Hero: view from the bridge ---- */
+      #hero { min-height:max(660px,100vh); min-height:max(660px,100svh); display:flex; flex-direction:column; justify-content:center; padding:96px 0 168px; background:#04050f; }
+      .hero-canvas { position:absolute; inset:0; width:100%; height:100%; }
+      .hero-shade { position:absolute; inset:0; background:radial-gradient(ellipse 52% 36% at 50% 43%,rgba(4,5,15,.66),transparent); pointer-events:none; }
+      .cockpit { position:absolute; inset:0; pointer-events:none; }
+      .cockpit svg { display:block; overflow:visible; }
+      .cockpit path { vector-effect:non-scaling-stroke; }
+      .frame { position:absolute; inset:-12px; translate:var(--lx,0px) var(--ly,0px); }
+      .canopy { position:absolute; top:0; left:0; width:100%; height:clamp(70px,13vh,130px); }
+      .strut { position:absolute; top:0; bottom:0; width:clamp(26px,7vw,118px); height:100%; }
+      .strut-l { left:0; }
+      .strut-r { right:0; transform:scaleX(-1); }
+      .dash { position:absolute; left:0; right:0; bottom:0; height:172px; }
+      .dash > svg { position:absolute; inset:0; width:100%; height:100%; }
+      .screen { position:absolute; left:50%; top:34px; translate:-50% 0; width:min(520px,74%); height:62px; display:flex; align-items:center; justify-content:center; white-space:pre; font:600 clamp(.9rem,3.6vw,1.3rem) ui-monospace,SFMono-Regular,Menlo,monospace; color:#a7f3d0; text-shadow:0 0 12px rgba(52,211,153,.7); border:1px solid rgba(125,211,252,.35); border-radius:18px 18px 12px 12px; background:repeating-linear-gradient(rgba(125,211,252,.06) 0 1px,transparent 1px 4px),linear-gradient(rgba(16,28,62,.94),rgba(6,10,28,.94)); box-shadow:0 0 34px rgba(56,189,248,.2),inset 0 0 24px rgba(56,189,248,.12); }
+      .screen b { animation:blink 1s steps(1) infinite; }
+      @keyframes blink { 50% { opacity:0; } }
+      .radar { position:absolute; left:max(150px,13%); top:40px; width:76px; height:76px; border-radius:50%; border:1px solid rgba(125,211,252,.4); background:radial-gradient(circle,transparent 30%,rgba(125,211,252,.25) 31% 33%,transparent 34% 62%,rgba(125,211,252,.2) 63% 65%,transparent 66%),#070d22; box-shadow:0 0 22px rgba(56,189,248,.18); }
+      .radar::before { content:''; position:absolute; inset:0; border-radius:50%; background:conic-gradient(transparent 260deg,rgba(110,231,183,.6)); animation:sweep 4s linear infinite; }
+      .radar::after { content:''; position:absolute; left:62%; top:28%; width:5px; height:5px; border-radius:50%; background:#fcd34d; box-shadow:0 0 8px #fcd34d; animation:blink 2s steps(1) infinite; }
+      @keyframes sweep { to { rotate:1turn; } }
+      .thrust { position:absolute; right:max(70px,13%); top:44px; height:64px; display:flex; align-items:flex-end; gap:6px; }
+      .thrust i { width:6px; height:100%; border-radius:3px; background:linear-gradient(#7dd3fc,#4f46e5); transform-origin:bottom; scale:1 .35; animation:level 2.4s ease-in-out infinite alternate; }
+      .thrust i:nth-child(2n) { animation-delay:-1.1s; }
+      .thrust i:nth-child(3n) { animation-delay:-1.9s; }
+      @keyframes level { to { scale:1 .8; } }
+      .warping .thrust i { background:linear-gradient(#fde68a,#f59e0b); animation-duration:.35s; }
+      @media (max-width:767px) { .radar,.thrust { display:none; } }
+      #hero .animate-fadeInLeft { animation-name:arrive; animation-duration:1.3s; animation-timing-function:cubic-bezier(.16,1,.3,1); }
+      @keyframes arrive { from { opacity:0; scale:1.18; filter:blur(12px); } to { opacity:1; scale:1; filter:none; } }
+      #hero .cta-hero { animation:fadeInUpDramatic .9s .8s ease-out backwards; box-shadow:0 0 0 1px rgba(199,210,254,.45),0 0 34px rgba(99,102,241,.65); }
+      .sheet { position:relative; overflow:hidden; margin-top:-40px; border-radius:40px 40px 0 0; box-shadow:0 -24px 60px rgba(7,5,26,.35); }
+      .sheet > .container { position:relative; z-index:1; }
+      .ghost { position:absolute; top:0; left:8%; z-index:0; font:800 clamp(5rem,17vw,15rem)/1.1 ui-monospace,monospace; color:transparent; -webkit-text-stroke:2px rgba(99,102,241,.22); white-space:nowrap; pointer-events:none; }
+      .glyph { z-index:0; color:rgba(99,102,241,.35); }
+      .curriculum-card { position:relative; }
+      #contact .px-bg { inset:-45% 0; }
+      #present-image { overflow:hidden; background:#07051a; }
+      @media (prefers-reduced-motion: no-preference) { .gallery-item img { scale:1.28; } }
+    
+      /* ---- Refined bridge ---- */
+      @keyframes arrive { from { opacity:0; translate:0 .55em; filter:blur(10px); } to { opacity:1; translate:0 0; filter:none; } }
+      #hero .animate-fadeInLeft { animation-duration:1.9s; }
+      #hero h1 { font-weight:300; letter-spacing:-.015em; line-height:1.15; }
+      #hero h1 .text-amber-300 { font-weight:600; color:transparent; background:linear-gradient(100deg,#e8cf9a 35%,#fffaf0 50%,#e8cf9a 65%) 0/250% 100%; -webkit-background-clip:text; background-clip:text; animation:arrive 1.9s cubic-bezier(.16,1,.3,1) both,sheen 9s ease-in-out 2s infinite; }
+      @keyframes sheen { 0%,55% { background-position:100% 0; } 100% { background-position:0 0; } }
+      #hero .cta-hero { background:rgba(12,14,28,.55); border:1px solid rgba(232,207,154,.65); color:#fbf3df; font-weight:500; box-shadow:0 0 30px rgba(232,207,154,.14); backdrop-filter:blur(8px); }
+      #hero .cta-hero:hover { background:rgba(232,207,154,.18); }
+      .strut { width:clamp(16px,4vw,66px); }
+      .canopy { height:clamp(34px,7vh,70px); }
+      .screen { font:300 clamp(.8rem,3vw,1.05rem) system-ui,sans-serif; letter-spacing:.04em; color:#f3e6c4; text-shadow:none; border:0; border-top:1px solid rgba(232,207,154,.55); border-radius:50% 50% 0 0/22px 22px 0 0; background:linear-gradient(rgba(232,207,154,.09),transparent); }
+      .gauge { position:absolute; top:52px; width:clamp(90px,14vw,190px); height:1px; background:linear-gradient(90deg,transparent,rgba(232,207,154,.7),transparent); }
+      .gauge-l { left:8%; } .gauge-r { right:8%; }
+      .gauge::after { content:''; position:absolute; top:-2px; left:20%; width:5px; height:5px; border-radius:50%; background:#fff4d6; box-shadow:0 0 10px #e8cf9a; animation:glide 7s ease-in-out infinite alternate; }
+      .gauge-r::after { animation-delay:-3.5s; }
+      @keyframes glide { to { left:80%; } }
+      .warping .gauge { height:2px; }
+      @media (max-width:767px) { .gauge { display:none; } }
+
+      /* ---- Shape-shifting social icons ---- */
+      .orbs { display:flex; justify-content:center; gap:28px; margin-bottom:24px; }
+      .orb { position:relative; isolation:isolate; display:grid; place-items:center; width:60px; height:60px; border-radius:6px; color:#fff; }
+      .orb::before { content:''; position:absolute; inset:0; z-index:-1; background:var(--bg); clip-path:polygon(50% 0%,75% 6.7%,93.3% 25%,100% 50%,93.3% 75%,75% 93.3%,50% 100%,25% 93.3%,6.7% 75%,0% 50%,6.7% 25%,25% 6.7%); transition:clip-path .22s ease-out; }
+      .orb svg { width:25px; height:25px; fill:currentColor; transition:translate .22s,scale .22s; }
+      .orb:nth-child(1) { --shape:polygon(50% 0%,100% 0%,100% 25%,100% 50%,100% 75%,100% 100%,50% 100%,0% 100%,0% 75%,0% 50%,0% 25%,0% 0%); }
+      .orb:nth-child(2) { --shape:polygon(50% 0%,62.5% 25%,75% 50%,87.5% 75%,100% 100%,75% 100%,50% 100%,25% 100%,0% 100%,12.5% 75%,25% 50%,37.5% 25%); }
+      .orb:nth-child(3) { --shape:polygon(50% 0%,71.5% 12.5%,93% 25%,93% 50%,93% 75%,71.5% 87.5%,50% 100%,28.5% 87.5%,7% 75%,7% 50%,7% 25%,28.5% 12.5%); }
+      .orb:hover::before,.orb:focus-visible::before { clip-path:var(--shape); }
+      .orb:nth-child(2):hover svg,.orb:nth-child(2):focus-visible svg { translate:0 9px; scale:.82; }
+      .orb:focus-visible { outline:2px solid #fff; outline-offset:4px; }
+      @media (hover:none) { .orb::before { clip-path:var(--shape); } .orb:nth-child(2) svg { translate:0 9px; scale:.82; } }
+      @media (prefers-reduced-motion: reduce) { .orb::before,.orb svg { transition:none; } .gauge::after,#hero h1 .text-amber-300 { animation:none !important; } }
+      /* ---- Yellow headline word ---- */
+      #hero h1 .text-amber-300 { color:#facc15; background:none; animation:arrive 1.9s cubic-bezier(.16,1,.3,1) both; }
+
+      /* ---- Circle cursor ---- */
+      .dot-cursor { position:fixed; left:0; top:0; z-index:9999; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; background:var(--cur,#facc15); pointer-events:none; opacity:0; transition:width .25s cubic-bezier(.34,2.2,.6,1),height .25s cubic-bezier(.34,2.2,.6,1),margin .25s cubic-bezier(.34,2.2,.6,1),background-color .15s; }
+      .dot-cursor.big { width:32px; height:32px; margin:-16px 0 0 -16px; }
+      .dot-cursor.hide { visibility:hidden; }
+      .has-dot, .has-dot * { cursor:none !important; }
+      .has-dot :is(input,textarea,select) { cursor:auto !important; }
+</style>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'sans-serif'] },
+            colors: {
+              primary: '#4f46e5',
+              secondary: '#10b981',
+              accent: '#f59e0b',
+              violet: { 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9' },
+              lightbg: '#f3f4f6',
+            }
+          }
+        }
+      }
+
+      // ---- Course Data ----
+      const courses = [
+        {
+          id: 'basics',
+          title: 'Programming Basics',
+          age: 'Ages 8-10',
+          ageColor: 'bg-amber-100 text-amber-700',
+          img: 'photos/cs/1.png',
+          imgFallback: 'https://placehold.co/400x250/dbeafe/1e3a8a?text=Basics',
+          detailImg: 'photos/cs/1.png',
+          description: "Start your coding journey! Learn the key ideas through fun games and challenges. This course introduces programming logic, loops, conditions and variables through interactive activities designed for children aged 8 to 10.",
+          toc: ["Exploring the world of Scratch", "Using sprites", "Backdrops and sprite movement", "Sprite costumes", "Moving a sprite in different directions", "Using the pen", "Sprite control blocks and repetition", "Variables", "Using the ‘if’ statement", "Arithmetic, comparison and logical operators", "Putting it into practice", "Effects"],
+          pdfThumb: 'photos/present/L1.png',
+          pdfLink: 'https://drive.google.com/file/d/1-2t_B_OEe8lTglOHOoKO-HMPUMFXcN5e/view',
+          bookImg: 'photos/books/b1',
+        },
+        {
+          id: 'ai',
+          title: 'Introduction to AI',
+          age: 'Ages 9-15',
+          ageColor: 'bg-purple-100 text-purple-700',
+          img: 'photos/cs/2.png',
+          imgFallback: 'https://placehold.co/400x250/fef3c7/b45309?text=AI+Intro',
+          detailImg: 'photos/cs/2.png',
+          description: "Discover the power of artificial intelligence. Explore how machines learn and how AI is changing our world. This course covers the basics of machine learning, image recognition and smart assistants.",
+          toc: ["Getting started with PictoBlox", "Introduction to artificial intelligence", "Face detection and recognition", "Object detection and recognition", "Human body detection", "Natural language processing (NLP)", "Recognition cards", "Machine learning environment"],
+          pdfThumb: 'photos/present/L2.png',
+          pdfLink: 'https://drive.google.com/file/d/1FpNHJM2zIK9QyYXBWzUHRsyNtkOvw24c/view',
+          bookImg: 'photos/books/b2',
+        },
+        {
+          id: 'mobile',
+          title: 'Mobile App Development',
+          age: 'Ages 12-18',
+          ageColor: 'bg-indigo-100 text-indigo-700',
+          img: 'photos/cs/3.png',
+          imgFallback: 'https://placehold.co/400x250/e0e7ff/3730a3?text=Mobile+Apps',
+          detailImg: 'photos/cs/3.png',
+          description: "Create your own apps! Learn to design and code for smartphones and tablets. From mock-up to publication, this course guides young developers step by step through building professional mobile apps.",
+          toc: ["Introduction to mobile app development", "Kodular software", "Building simple apps", "Building advanced apps"],
+          pdfThumb: 'photos/present/L3.png',
+          pdfLink: 'https://drive.google.com/file/d/1WHD6r-8DdqL6-nPaZoULNWsev-ZbgUeC/view',
+          bookImg: 'photos/books/b3',
+        },
+        {
+          id: 'desktop',
+          title: 'Desktop App Development',
+          age: 'Ages 12-18',
+          ageColor: 'bg-emerald-100 text-emerald-700',
+          img: 'photos/cs/4.png',
+          imgFallback: 'https://placehold.co/400x250/d1fae5/047857?text=Desktop+Apps',
+          detailImg: 'photos/cs/4.png',
+          description: "Create amazing applications for computers. Dive into desktop software development and learn to build powerful tools of the kind millions of people use every day.",
+          toc: ["Introduction to programming", "Introduction to Python", "Object-oriented programming", "Building desktop applications"],
+          pdfThumb: 'photos/present/L4.png',
+          pdfLink: 'https://drive.google.com/file/d/1CxQnbYBxv-MUE1FSRuk-c9jyqvwdhipY/view',
+          bookImg: 'photos/books/b4',
+        },
+        {
+          id: 'genai',
+          title: 'Generative AI',
+          age: 'Ages 13-18',
+          ageColor: 'bg-pink-100 text-pink-700',
+          img: 'photos/cs/5.png',
+          imgFallback: 'https://placehold.co/400x250/fce7f3/9d174d?text=Generative+AI',
+          detailImg: 'photos/cs/5.png',
+          description: "Explore the frontier of generative AI! Learn to use and understand models that generate images, text and code. This course covers LLMs, diffusion models, prompt engineering and creative uses of generative AI.",
+          toc: ["Introduction to generative AI", "How can I bring generative AI into my studies?", "How can I use generative AI for projects?"],
+          pdfThumb: 'photos/present/L5.png',
+          pdfLink: 'https://drive.google.com/file/d/12wN6_qYczBHyad0XoocT0gHnuCBFg8AJ/view',
+          bookImg: 'photos/books/b5',
+        },
+      ];
+
+      document.addEventListener('DOMContentLoaded', () => {
+
+        // --- Scroll reveals ---
+        if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const observer = new IntersectionObserver(entries => entries.forEach(({ target: el, isIntersecting }) => {
+            if (!isIntersecting) return;
+            observer.unobserve(el);
+            el.style.transition = 'none';
+            el.style.opacity = '';
+            el.animate([
+              { opacity: 0, translate: el.classList.contains('animate-left') ? '-56px 0' : '0 56px', scale: 0.95 },
+              { opacity: 1, translate: '0 0', scale: 1 }
+            ], { duration: 850, delay: (parseFloat(el.style.animationDelay) || 0) * 1000, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })
+              .finished.then(() => el.style.transition = '');
+          }), { threshold: 0.12 });
+          document.querySelectorAll('.scroll-animate').forEach(el => { el.style.opacity = '0'; observer.observe(el); });
+        }
+
+        // --- Sticky Header ---
+        const header = document.getElementById('main-header');
+        const scrollWatcher = document.createElement('div');
+        scrollWatcher.setAttribute('data-scroll-watcher', '');
+        header.before(scrollWatcher);
+        const navObserver = new IntersectionObserver((entries) => {
+            const isSticky = !entries[0].isIntersecting;
+            header.classList.toggle('bg-white/50', isSticky);
+            header.classList.toggle('shadow-lg', isSticky);
+            header.classList.toggle('backdrop-blur-xl', isSticky);
+            header.classList.toggle('py-4', !isSticky);
+            header.classList.toggle('py-2', isSticky);
+            // Switch nav link colour: white on hero, gray when scrolled
+            document.querySelectorAll('.nav-link').forEach(a => {
+              if (isSticky) {
+                a.classList.remove('text-white');
+                a.classList.add('text-gray-600');
+              } else {
+                a.classList.remove('text-gray-600');
+                a.classList.add('text-white');
+              }
+            });
+        }, {rootMargin: "50px 0px 0px 0px"});
+        navObserver.observe(scrollWatcher);
+
+        // --- Mobile Menu ---
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuIcon = document.getElementById('mobile-menu-icon');
+        if (mobileMenuButton && mobileMenu && mobileMenuIcon) {
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+                mobileMenuIcon.innerHTML = mobileMenu.classList.contains('hidden') ? '&#xe9a7;' : '&#xea0f;';
+            });
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                    mobileMenuIcon.innerHTML = '&#xe9a7;';
+                });
+            });
+        }
+
+        // --- Course Card Click → Detail Page ---
+        document.querySelectorAll('.curriculum-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const courseId = card.dataset.courseId;
+            const course = courses.find(c => c.id === courseId);
+            if (!course) return;
+            showCourseDetail(course);
+          });
+        });
+
+      });
+
+      function showCourseDetail(course) {
+        const page = document.getElementById('course-detail-page');
+
+        // Badge
+        const badge = document.getElementById('cd-age-badge');
+        badge.textContent = course.age;
+        badge.className = `cd-age-badge ${course.ageColor}`;
+
+        // Title (both hero and breadcrumb)
+        document.getElementById('cd-title').textContent = course.title;
+        document.getElementById('cd-title-breadcrumb').textContent = course.title;
+
+        // Description
+        document.getElementById('cd-description').textContent = course.description;
+
+        // Hero image
+        const heroImg = document.getElementById('cd-hero-img');
+        heroImg.src = course.detailImg || course.img;
+        heroImg.onerror = () => { heroImg.src = course.imgFallback; };
+
+        // Derive accent color from ageColor class for TOC bullets
+        const accentMap = {
+          'text-amber-700':  { bg: '#b45309', text: '#fff' },
+          'text-purple-700': { bg: '#7c3aed', text: '#fff' },
+          'text-indigo-700': { bg: '#4338ca', text: '#fff' },
+          'text-emerald-700':{ bg: '#047857', text: '#fff' },
+          'text-pink-700':   { bg: '#be185d', text: '#fff' },
+        };
+        const colorKey = Object.keys(accentMap).find(k => course.ageColor.includes(k));
+        const accent = accentMap[colorKey] || { bg: '#4f46e5', text: '#fff' };
+
+        // TOC header accent line
+        const tocHeader = document.getElementById('cd-toc-header');
+        tocHeader.style.borderLeftColor = accent.bg;
+
+        // TOC items with accent-colored numbers
+        const tocList = document.getElementById('cd-toc');
+        tocList.innerHTML = course.toc.map((item, i) =>
+          `<li class="cd-toc-item" style="animation-delay:${i*45}ms">
+            <span class="cd-toc-num" style="background:${accent.bg};color:${accent.text}">${i + 1}</span>
+            <span class="cd-toc-text">${item}</span>
+          </li>`
+        ).join('');
+
+        // Book image — its own card
+        document.getElementById('cd-book-img').innerHTML = `
+          <img src="${course.bookImg}.png" alt="Course book" class="w-full object-cover"
+            onerror="this.src='${course.bookImg}.jpg'; this.onerror=null;">`;
+
+        // PDF thumbnail
+        const pdfThumb = document.getElementById('cd-pdf-thumb');
+        pdfThumb.innerHTML = `
+          <a href="${course.pdfLink}" target="_blank" rel="noopener noreferrer" class="pdf-thumb-wrapper block aspect-video w-full">
+            <img src="${course.pdfThumb}" alt="PDF presentation" class="w-full h-full object-cover rounded-xl">
+            <div class="play-overlay rounded-xl">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8" fill="none" stroke="white" stroke-width="2"/><line x1="16" y1="13" x2="8" y2="13" stroke="white" stroke-width="2"/><line x1="16" y1="17" x2="8" y2="17" stroke="white" stroke-width="2"/></svg>
+              <div class="absolute bottom-4 left-0 right-0 text-center text-white text-sm font-semibold drop-shadow">Click to view the PDF presentation</div>
+            </div>
+          </a>`;
+
+        // Enroll button accent
+        document.querySelector('.cd-enroll-btn').style.background = accent.bg;
+
+        page.classList.add('active');
+        page.scrollTop = 0;
+        document.body.style.overflow = 'hidden';
+
+        // Push a history entry so the mobile back button closes the detail page
+        // instead of navigating away from the site.
+        history.pushState({ courseDetail: true }, '', '#course');
+      }
+
+      function closeCourseDetail() {
+        document.getElementById('course-detail-page').classList.remove('active');
+        document.body.style.overflow = '';
+        // Go back to clear the pushed state without leaving the page.
+        if (history.state && history.state.courseDetail) {
+          history.back();
+        }
+      }
+
+      // Intercept the browser / mobile back button while the detail page is open.
+      window.addEventListener('popstate', function() {
+        const page = document.getElementById('course-detail-page');
+        if (page.classList.contains('active')) {
+          page.classList.remove('active');
+          document.body.style.overflow = '';
+        }
+      });
+    </script>
+</head>
+<body class="bg-white font-sans antialiased text-gray-800 transition-colors duration-300">
+
+    <!-- ===================== COURSE DETAIL PAGE ===================== -->
+    <div id="course-detail-page">
+      <!-- Top navigation bar -->
+      <div class="cd-topbar">
+        <button onclick="closeCourseDetail()" class="cd-back-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to courses
+        </button>
+        <nav class="cd-breadcrumb">
+          <span>Home</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>Courses</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <span id="cd-title-breadcrumb" class="cd-breadcrumb-active"></span>
+        </nav>
+      </div>
+
+      <!-- Hero banner with image -->
+      <div class="cd-hero-banner">
+        <img id="cd-hero-img" src="" alt="" class="cd-hero-img">
+        <div class="cd-hero-overlay">
+          <div class="cd-hero-content">
+            <span id="cd-age-badge" class="cd-age-badge"></span>
+            <h1 id="cd-title" class="cd-course-title"></h1>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main body -->
+      <div class="cd-body">
+        <div class="cd-left">
+
+          <!-- Description card -->
+          <div class="cd-card">
+            <div class="cd-card-header">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              About this course
+            </div>
+            <p id="cd-description" class="cd-description-text"></p>
+          </div>
+
+          <!-- Course Book card -->
+          <div class="cd-card">
+            <div class="cd-card-header">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              Course Book
+            </div>
+            <div id="cd-book-img"></div>
+          </div>
+
+          <!-- PDF presentation card -->
+          <div class="cd-card">
+            <div class="cd-card-header">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              PDF presentation
+            </div>
+            <div id="cd-pdf-thumb"></div>
+          </div>
+
+        </div>
+
+        <!-- Right: Table of Contents -->
+        <div class="cd-right">
+          <div class="cd-toc-card">
+            <div class="cd-card-header" id="cd-toc-header">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              Contents
+            </div>
+            <ol id="cd-toc" class="cd-toc-list"></ol>
+            <div class="cd-enroll-wrap">
+              <a href="#contact" onclick="closeCourseDetail()" class="cd-enroll-btn">
+                Enrol on this course
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ===================== END COURSE DETAIL PAGE ===================== -->
+
+    <header id="main-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-4">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-primary hover:text-indigo-700 transition-colors">CodeWay<span class="text-amber-300">.AI</span></a>
+            <div class="hidden md:flex items-center space-x-6">
+                <nav class="flex space-x-6">
+                    <a href="#hero" class="nav-link text-white hover:text-primary transition-colors font-medium">Home</a>
+                    <a href="#courses" class="nav-link text-white hover:text-primary transition-colors font-medium">Courses</a>
+                    <a href="#about" class="nav-link text-white hover:text-primary transition-colors font-medium">About</a>
+                    <a href="#benefits" class="nav-link text-white hover:text-primary transition-colors font-medium">Benefits</a>
+                    <a href="#partners" class="nav-link text-white hover:text-primary transition-colors font-medium">Partners</a>
+                    <a href="#gallery" class="nav-link text-white hover:text-primary transition-colors font-medium">Gallery</a>
+                    <a href="#contact" class="nav-link text-white hover:text-primary transition-colors font-medium">Contact</a>
+                </nav>
+            </div>
+            <div class="md:hidden flex items-center space-x-2">
+                <button id="mobile-menu-button" class="text-gray-700 hover:text-primary focus:outline-none p-2">
+                    <span id="mobile-menu-icon" class="lucide-font">&#xe9a7;</span>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-lg absolute top-full left-0 right-0 z-40 border-t border-gray-200">
+            <nav class="flex flex-col p-4 space-y-2">
+                <a href="#hero" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">Home</a>
+                <a href="#courses" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">Courses</a>
+                <a href="#about" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">About</a>
+                <a href="#benefits" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">Benefits</a>
+                <a href="#partners" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">Partners</a>
+                <a href="#gallery" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">Gallery</a>
+                <a href="#contact" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===================== PORTRAIT VIDEO WIDGET ===================== -->
+    <!-- Replace YOUR_DRIVE_FILE_ID with your Google Drive video file ID -->
+    <div id="portrait-video-widget" class="hidden-widget">
+      <button class="widget-close" onclick="closeVideoWidget()" aria-label="Minimise video">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <iframe
+        id="portrait-video-iframe"
+        src="https://drive.google.com/file/d/12uxa6x7-MTKMdMcZ1GFejcNPCTidrZnl/preview"
+        allow="autoplay; encrypted-media"
+        allowfullscreen
+        title="CodeWay video">
+      </iframe>
+    </div>
+    <!-- Toggle tab shown when widget is collapsed -->
+    <button id="video-toggle-tab" class="visible" onclick="toggleVideoWidget()" aria-label="Show video">
+      ▶ Video
+    </button>
+
+    <main>
+        <!-- ===================== HERO — Image Background ===================== -->
+        <section id="hero" class="relative overflow-hidden">
+            <canvas id="hero-canvas" class="hero-canvas" data-speed="-0.3" aria-hidden="true"></canvas>
+            <div class="hero-shade"></div>
+
+            <!-- Cockpit: window frame and console -->
+            <div class="cockpit" aria-hidden="true">
+                <div class="frame">
+                    <svg width="0" height="0"><defs>
+                        <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1e2b"/><stop offset="1" stop-color="#05060f"/></linearGradient>
+                    </defs></svg>
+                    <svg class="strut strut-l" viewBox="0 0 100 1000" preserveAspectRatio="none">
+                        <path d="M0 0H14C22 340 46 700 100 1000H0Z" fill="url(#hull)"/>
+                        <path d="M14 0C22 340 46 700 100 1000" fill="none" stroke="#e8cf9a" stroke-opacity=".45" stroke-width="1.5"/>
+                        <path d="M5 0C12 340 30 700 70 1000" fill="none" stroke="#818cf8" stroke-opacity=".25" stroke-width="1"/>
+                    </svg>
+                    <svg class="strut strut-r" viewBox="0 0 100 1000" preserveAspectRatio="none">
+                        <path d="M0 0H14C22 340 46 700 100 1000H0Z" fill="url(#hull)"/>
+                        <path d="M14 0C22 340 46 700 100 1000" fill="none" stroke="#e8cf9a" stroke-opacity=".45" stroke-width="1.5"/>
+                        <path d="M5 0C12 340 30 700 70 1000" fill="none" stroke="#818cf8" stroke-opacity=".25" stroke-width="1"/>
+                    </svg>
+                    <svg class="canopy" viewBox="0 0 1000 100" preserveAspectRatio="none">
+                        <path d="M0 0H1000V100C880 42 720 28 500 28S120 42 0 100Z" fill="url(#hull)"/>
+                        <path d="M0 100C120 42 280 28 500 28S880 42 1000 100" fill="none" stroke="#e8cf9a" stroke-opacity=".45" stroke-width="1.5"/>
+                    </svg>
+                </div>
+                <div class="dash">
+                    <svg viewBox="0 0 1000 172" preserveAspectRatio="none">
+                        <path d="M0 172V34L190 24Q500 -12 810 24L1000 34V172Z" fill="url(#hull)"/>
+                        <path d="M0 34L190 24Q500 -12 810 24L1000 34" fill="none" stroke="#e8cf9a" stroke-opacity=".6" stroke-width="1.5"/>
+                        <path d="M0 52L200 42Q500 10 800 42L1000 52" fill="none" stroke="#818cf8" stroke-opacity=".22" stroke-width="1"/>
+                    </svg>
+                    <div class="gauge gauge-l"></div>
+                    <div class="screen"><span id="typed"></span><b>▍</b></div>
+                    <div class="gauge gauge-r"></div>
+                </div>
+            </div>
+
+            <div class="container mx-auto px-10 text-center relative z-10 hero-copy" data-speed="-0.22">
+                <h1 class="text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-5 drop-shadow-lg">
+                    <span class="inline-block animate-fadeInLeft" style="animation-delay: 0.1s;">Unleash</span>
+                    <span class="inline-block animate-fadeInLeft" style="animation-delay: 0.2s;">Your</span>
+                    <span class="inline-block animate-fadeInLeft" style="animation-delay: 0.3s;">Coding</span>
+                    <span class="inline-block text-amber-300 animate-fadeInLeft" style="animation-delay: 0.4s;">Superpowers!</span>
+                </h1>
+                <p class="text-base md:text-lg text-indigo-100 max-w-2xl mx-auto mb-10 animate-fadeInUp drop-shadow-md" style="animation-delay: 0.6s;">
+                    Join CodeWay.AI and turn your imagination into reality. Learn programming and artificial intelligence through fun, hands-on projects designed for you!</p>
+                <a href="#courses" class="inline-flex items-center justify-center bg-primary hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-full text-lg transition-all duration-300 transform hover:scale-105 shadow-xl cta-hero">
+                    Explore the courses
+                    <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/arrow-right.svg" class="inline-block w-5 h-5 ml-2 filter invert" alt=""/>
+                </a>
+            </div>
+        </section>
+
+        <!-- ===================== COURSES ===================== -->
+        <section id="courses" class="sheet py-16 md:py-24 bg-lightbg transition-colors duration-300">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-16 scroll-animate animate-up">Our Learning Adventures</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
+
+                    <!-- Card 1: Programming Basics -->
+                    <div class="curriculum-card bg-white rounded-xl shadow-md hover:shadow-xl overflow-hidden flex flex-col transition-all duration-300 transform hover:-translate-y-2 scroll-animate animate-up" style="animation-delay: 0.1s;" data-course-id="basics">
+                        <div class="card-img"><img src="photos/cs/1.png" alt="Programming Basics" class="w-full h-40 object-cover" onerror="this.src='https://placehold.co/400x250/dbeafe/1e3a8a?text=Basics'"></div>
+                        <div class="card-content p-6 flex-grow flex flex-col">
+                            <span class="age-tag inline-block bg-amber-100 text-amber-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 8-12</span>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Programming Basics</h3>
+                            <p class="text-gray-600 text-sm flex-grow">Start your coding journey! Learn the key ideas with fun games and challenges.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: AI -->
+                    <div class="curriculum-card bg-white rounded-xl shadow-md hover:shadow-xl overflow-hidden flex flex-col transition-all duration-300 transform hover:-translate-y-2 scroll-animate animate-up" style="animation-delay: 0.2s;" data-course-id="ai">
+                        <div class="card-img"><img src="photos/cs/2.png" alt="Introduction to AI" class="w-full h-40 object-cover" onerror="this.src='https://placehold.co/400x250/fef3c7/b45309?text=AI'"></div>
+                        <div class="card-content p-6 flex-grow flex flex-col">
+                            <span class="age-tag inline-block bg-purple-100 text-purple-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 9-15</span>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Introduction to AI</h3>
+                            <p class="text-gray-600 text-sm flex-grow">Discover the power of artificial intelligence. Explore how machines learn!</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Mobile -->
+                    <div class="curriculum-card bg-white rounded-xl shadow-md hover:shadow-xl overflow-hidden flex flex-col transition-all duration-300 transform hover:-translate-y-2 scroll-animate animate-up" style="animation-delay: 0.3s;" data-course-id="mobile">
+                        <div class="card-img"><img src="photos/cs/3.png" alt="Mobile apps" class="w-full h-40 object-cover" onerror="this.src='https://placehold.co/400x250/e0e7ff/3730a3?text=Mobile'"></div>
+                        <div class="card-content p-6 flex-grow flex flex-col">
+                            <span class="age-tag inline-block bg-indigo-100 text-indigo-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 13-14</span>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Mobile App Development</h3>
+                            <p class="text-gray-600 text-sm flex-grow">Build your own apps! Learn to design and code for smartphones and tablets.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Desktop -->
+                    <div class="curriculum-card bg-white rounded-xl shadow-md hover:shadow-xl overflow-hidden flex flex-col transition-all duration-300 transform hover:-translate-y-2 scroll-animate animate-up" style="animation-delay: 0.4s;" data-course-id="desktop">
+                        <div class="card-img"><img src="photos/cs/4.png" alt="Desktop apps" class="w-full h-40 object-cover" onerror="this.src='https://placehold.co/400x250/d1fae5/047857?text=Desktop'"></div>
+                        <div class="card-content p-6 flex-grow flex flex-col">
+                            <span class="age-tag inline-block bg-emerald-100 text-emerald-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 13-18</span>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Desktop App Development</h3>
+                            <p class="text-gray-600 text-sm flex-grow">Create amazing applications for computers. Dive into desktop software development.</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Gen. AI (NEW) -->
+                    <div class="curriculum-card bg-white rounded-xl shadow-md hover:shadow-xl overflow-hidden flex flex-col transition-all duration-300 transform hover:-translate-y-2 scroll-animate animate-up" style="animation-delay: 0.5s;" data-course-id="genai">
+                        <div class="card-img relative">
+                            <img src="photos/cs/5.png" alt="Generative AI" class="w-full h-40 object-cover">
+                            <span class="absolute top-2 right-2 bg-pink-500 text-white text-xs font-bold px-2 py-0.5 rounded-full shadow">NEW</span>
+                        </div>
+                        <div class="card-content p-6 flex-grow flex flex-col">
+                            <span class="age-tag inline-block bg-pink-100 text-pink-700 text-xs font-semibold px-2 py-0.5 rounded-full mb-3 self-start">Ages 13-18</span>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Generative AI</h3>
+                            <p class="text-gray-600 text-sm flex-grow">Explore LLMs, image generation and prompt engineering to create with AI!</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== ABOUT ===================== -->
+        <section id="about" class="sheet py-16 md:py-24 bg-white transition-colors duration-300">
+            <div class="container mx-auto px-6 flex flex-col md:flex-row items-center gap-12 md:gap-16">
+                <div class="md:w-1/2 scroll-animate animate-left order-2 md:order-1">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Spark creativity and code your way with CodeWay.AI</h2>
+                    <p class="text-gray-700 mb-4 leading-relaxed">At CodeWay.AI, we believe learning to code should be an exciting adventure! Our mission is to give children and teenagers the skills they need to become creators, innovators and problem-solvers in the age of artificial intelligence.</p>
+                    <p class="text-gray-700 mb-6 leading-relaxed">We use project-based learning to make complex topics accessible and fun. From building simple games to exploring artificial intelligence, our programmes grow with your child’s abilities, building confidence and critical thinking.</p>
+                    <a href="#contact" class="text-primary hover:text-indigo-700 font-semibold group inline-flex items-center transition-colors duration-200">
+                        Find out more and get started
+                        <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/arrow-right.svg" class="inline-block w-5 h-5 ml-1 group-hover:translate-x-1 transition-transform duration-200" alt="→"/>
+                    </a>
+                </div>
+                <div class="md:w-1/2 scroll-animate animate-up order-1 md:order-2">
+                    <img data-speed="0.16" src="photos/ud/about.png" alt="Children coding together" class="rounded-xl shadow-lg w-full h-auto object-cover" onerror="this.src='https://placehold.co/600x400/e0e7ff/3730a3?text=About'">
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== BENEFITS (Section 4 — NEW) ===================== -->
+        <section id="benefits" class="sheet py-16 md:py-24 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 transition-colors duration-300">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-14 scroll-animate animate-up">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4 relative inline-block">
+                        Programme Benefits
+                        <span class="absolute bottom-0 left-1/4 w-1/2 h-1 bg-primary transform translate-y-2 rounded-full"></span>
+                    </h2>
+                    <p class="text-gray-600 mt-6 max-w-xl mx-auto">See how CodeWay.AI shapes your children’s future through a unique, innovative approach.</p>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center gap-12 md:gap-16">
+                    <!-- Left: Kid image -->
+                    <div class="md:w-5/12 scroll-animate animate-left flex-shrink-0">
+                        <div class="relative">
+                            <div class="absolute -inset-4 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-3xl blur-xl"></div>
+                            <img
+                              src="photos/gallery/0.png"
+                              alt="A child learning to code"
+                              class="relative rounded-3xl shadow-2xl w-full object-cover"
+                              onerror="this.src='https://placehold.co/520x600/e0e7ff/3730a3?text=Young+Coder'"
+                            >
+                            <!-- Floating badge -->
+                            <div data-speed="0.3" class="absolute -bottom-5 -right-5 bg-white rounded-2xl shadow-xl px-5 py-3 flex items-center gap-3">
+                                <span class="text-3xl">🏆</span>
+                                <div>
+                                    <div class="font-bold text-gray-900 text-sm">1,000+ pupils</div>
+                                    <div class="text-gray-500 text-xs">successfully trained</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Benefits description -->
+                    <div class="md:w-7/12 scroll-animate animate-up">
+                        <p class="text-gray-700 text-lg leading-relaxed mb-8">
+                            The CodeWay.AI programme is designed to develop <span class="highlight-keyword">21st-century</span> skills in young learners, combining <span class="highlight-keyword">creativity</span>, <span class="highlight-keyword">logic</span> and <span class="highlight-keyword">technology</span>.
+                        </p>
+
+                        <div class="space-y-5">
+                            <div class="flex items-start gap-4 p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-indigo-100 flex items-center justify-center text-2xl">🧠</div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900 mb-1">Develops <span class="highlight-keyword">computational thinking</span></h4>
+                                    <p class="text-gray-600 text-sm">Pupils learn to break down complex problems, spot patterns and design algorithmic solutions.</p>
+                                </div>
+                            </div>
+
+                            <!--<div class="flex items-start gap-4 p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-2xl">🤝</div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900 mb-1">Strengthens <span class="highlight-keyword">collaboration</span> and communication</h4>
+                                    <p class="text-gray-600 text-sm">Team projects teach pupils to work together, share ideas and communicate effectively.</p>
+                                </div>
+                            </div>-->
+
+                            <div class="flex items-start gap-4 p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center text-2xl">🚀</div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900 mb-1">Prepares for <span class="highlight-keyword">careers of the future</span></h4>
+                                    <p class="text-gray-600 text-sm">With programming and AI skills, our pupils are ready to excel in tomorrow’s technology industries.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-4 p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center text-2xl">🎨</div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900 mb-1">Sparks <span class="highlight-keyword">creativity</span> and innovation</h4>
+                                    <p class="text-gray-600 text-sm">By turning ideas into real projects, pupils develop <span class="highlight-keyword">self-confidence</span> and an entrepreneurial spirit.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== PARTNERS ===================== -->
+        <section id="partners" class="sheet py-16 bg-gradient-to-r from-emerald-50 to-teal-50 transition-colors duration-300">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-12 scroll-animate animate-up">Our Partners</h2>
+                <div class="marquee-container">
+                    <div class="marquee-content">
+                        <img src="https://placehold.co/150x60/e0e7ff/4338ca?text=EduCorp" alt="Partner: EduCorp" class="h-12 lg:h-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300" onerror="this.src='https://placehold.co/150x60/e0e7ff/4338ca?text=P1'">
+                        <img src="https://placehold.co/150x60/d1fae5/047857?text=LearnInc" alt="Partner: LearnInc" class="h-12 lg:h-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300" onerror="this.src='https://placehold.co/150x60/d1fae5/047857?text=P2'">
+                        <img src="https://placehold.co/150x60/fef3c7/b45309?text=KidTech" alt="Partner: KidTech" class="h-12 lg:h-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300" onerror="this.src='https://placehold.co/150x60/fef3c7/b45309?text=P3'">
+                        <img src="https://placehold.co/150x60/fee2e2/991b1b?text=InnovateEd" alt="Partner: InnovateEd" class="h-12 lg:h-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300" onerror="this.src='https://placehold.co/150x60/fee2e2/991b1b?text=P4'">
+                        <img src="https://placehold.co/150x60/f3e8ff/6b21a8?text=SchoolSys" alt="Partner: SchoolSys" class="h-12 lg:h-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300" onerror="this.src='https://placehold.co/150x60/f3e8ff/6b21a8?text=P5'">
+                        <img src="https://placehold.co/150x60/e0f2fe/075985?text=FutureLabs" alt="Partner: FutureLabs" class="h-12 lg:h-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300" onerror="this.src='https://placehold.co/150x60/e0f2fe/075985?text=P6'">
+                        <!-- Duplicates for infinite scroll -->
+                        <img src="https://placehold.co/150x60/e0e7ff/4338ca?text=EduCorp" alt="Partner: EduCorp" class="h-12 lg:h-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
+                        <img src="https://placehold.co/150x60/d1fae5/047857?text=LearnInc" alt="Partner: LearnInc" class="h-12 lg:h-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
+                        <img src="https://placehold.co/150x60/fef3c7/b45309?text=KidTech" alt="Partner: KidTech" class="h-12 lg:h-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
+                        <img src="https://placehold.co/150x60/fee2e2/991b1b?text=InnovateEd" alt="Partner: InnovateEd" class="h-12 lg:h-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
+                        <img src="https://placehold.co/150x60/f3e8ff/6b21a8?text=SchoolSys" alt="Partner: SchoolSys" class="h-12 lg:h-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
+                        <img src="https://placehold.co/150x60/e0f2fe/075985?text=FutureLabs" alt="Partner: FutureLabs" class="h-12 lg:h-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== GALLERY ===================== -->
+        <section id="gallery" class="sheet py-16 md:py-24 bg-gray-900 transition-colors duration-300">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-14 scroll-animate animate-up">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 relative inline-block">
+                        Our Gallery
+                        <span class="absolute bottom-0 left-1/4 w-1/2 h-1 bg-secondary transform translate-y-2 rounded-full"></span>
+                    </h2>
+                    <p class="text-gray-400 mt-6 max-w-xl mx-auto">See our pupils in action: moments of creating, collaborating and innovating.</p>
+                </div>
+
+                <!-- Masonry-style grid -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 auto-rows-auto">
+
+                    <!-- Large featured tile (spans 2 cols & 2 rows) -->
+                    <div class="gallery-item col-span-2 row-span-2 h-72 md:h-96 scroll-animate animate-up" style="animation-delay:0.05s" onclick="openLightbox(0)">
+                        <img src="photos/gallery/2.png" alt="Coding workshop">
+                        <div class="gallery-overlay"><span class="text-white text-sm font-semibold">Graduation ceremony</span></div>
+                    </div>
+
+                    <div class="gallery-item h-44 md:h-48 scroll-animate animate-up" style="animation-delay:0.1s" onclick="openLightbox(1)">
+                        <img src="photos/gallery/1.png" alt="AI project">
+                        <div class="gallery-overlay"><span class="text-white text-sm font-semibold">Scratch project</span></div>
+                    </div>
+
+                    <div class="gallery-item h-44 md:h-48 scroll-animate animate-up" style="animation-delay:0.15s" onclick="openLightbox(2)">
+                        <img src="photos/gallery/8.jpg" alt="Youth hackathon">
+                        <div class="gallery-overlay"><span class="text-white text-sm font-semibold">Youth hackathon</span></div>
+                    </div>
+
+                    <div class="gallery-item h-44 md:h-48 scroll-animate animate-up" style="animation-delay:0.2s" onclick="openLightbox(3)">
+                        <img src="photos/gallery/9.jpg" alt="Certificate presentation">
+                        <div class="gallery-overlay"><span class="text-white text-sm font-semibold">Certificate presentation</span></div>
+                    </div>
+
+                    <div class="gallery-item h-44 md:h-48 scroll-animate animate-up" style="animation-delay:0.25s" onclick="openLightbox(4)">
+                        <img src="photos/gallery/2.jpg" alt="Mobile app class">
+                        <div class="gallery-overlay"><span class="text-white text-sm font-semibold">Mobile app class</span></div>
+                    </div>
+
+                    <div class="gallery-item h-44 md:h-48 scroll-animate animate-up" style="animation-delay:0.3s" onclick="openLightbox(5)">
+                        <img src="photos/gallery/10.png" alt="Project showcase">
+                        <div class="gallery-overlay"><span class="text-white text-sm font-semibold">Project showcase</span></div>
+                    </div>
+
+                    <!-- Wide tile (spans 2 cols) -->
+                    <div class="gallery-item col-span-2 h-44 md:h-52 scroll-animate animate-up" style="animation-delay:0.35s" onclick="openLightbox(6)">
+                        <img src="photos/gallery/0.png" alt="CodeWay team">
+                        <div class="gallery-overlay"><span class="text-white text-sm font-semibold">Books</span></div>
+                    </div>
+
+                    <div class="gallery-item h-44 md:h-52 scroll-animate animate-up" style="animation-delay:0.4s" onclick="openLightbox(7)">
+                        <img src="photos/gallery/14.png" alt="Gen AI workshop">
+                        <div class="gallery-overlay"><span class="text-white text-sm font-semibold">Gen AI workshop</span></div>
+                    </div>
+
+                    <div class="gallery-item h-44 md:h-52 scroll-animate animate-up" style="animation-delay:0.45s" onclick="openLightbox(8)">
+                        <img src="photos/gallery/3.jpg" alt="Coding Club">
+                        <div class="gallery-overlay"><span class="text-white text-sm font-semibold">UI/UX</span></div>
+                    </div>
+
+                    <!-- Two new images -->
+                    <div class="gallery-item h-44 md:h-52 scroll-animate animate-up" style="animation-delay:0.5s" onclick="openLightbox(9)">
+                        <img src="photos/gallery/7.jpg" alt="Project demos">
+                        <div class="gallery-overlay"><span class="text-white text-sm font-semibold">Project demos</span></div>
+                    </div>
+
+                    <div class="gallery-item col-span-2 h-44 md:h-52 scroll-animate animate-up" style="animation-delay:0.55s" onclick="openLightbox(10)">
+                        <img src="photos/gallery/12.png" alt="Robotics workshop">
+                        <div class="gallery-overlay"><span class="text-white text-sm font-semibold">Fun</span></div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== LIGHTBOX ===================== -->
+        <div id="gallery-lightbox" onclick="handleLightboxClick(event)">
+            <button onclick="closeLightbox()" class="absolute top-5 right-6 text-white text-4xl font-light leading-none hover:text-gray-300 transition-colors z-10" aria-label="Close">&times;</button>
+            <button onclick="prevImage()" class="absolute left-4 top-1/2 -translate-y-1/2 text-white text-5xl font-light hover:text-gray-300 transition-colors z-10 px-3 select-none">&#8249;</button>
+            <button onclick="nextImage()" class="absolute right-4 top-1/2 -translate-y-1/2 text-white text-5xl font-light hover:text-gray-300 transition-colors z-10 px-3 select-none">&#8250;</button>
+            <img id="lightbox-img" src="" alt="" onclick="toggleZoom(this)">
+            <div id="lightbox-caption" class="text-gray-300 text-sm mt-4 text-center"></div>
+            <div id="lightbox-hint" class="text-gray-500 text-xs mt-2">Click the image to zoom · Arrow keys to browse · Esc to close</div>
+            <div id="lightbox-counter" class="text-gray-500 text-xs mt-1"></div>
+        </div>
+
+        <script>
+          // ---- Gallery data — index matches onclick(N) on each tile exactly ----
+          const galleryItems = [
+            { src: 'photos/gallery/2.png',  caption: 'Graduation ceremony' },  // 0
+            { src: 'photos/gallery/1.png',  caption: 'Scratch project' },                     // 1
+            { src: 'photos/gallery/8.jpg',  caption: 'Youth hackathon' },                   // 2
+            { src: 'photos/gallery/9.jpg',  caption: 'Certificate presentation' },                // 3
+            { src: 'photos/gallery/2.jpg',  caption: 'Mobile app class' },                   // 4
+            { src: 'photos/gallery/10.png', caption: 'Project showcase' },                       // 5
+            { src: 'photos/gallery/0.png',  caption: 'Books' },                              // 6
+            { src: 'photos/gallery/14.png', caption: 'Gen AI workshop' },                     // 7
+            { src: 'photos/gallery/3.jpg',  caption: 'UI/UX' },                              // 8
+            { src: 'photos/gallery/7.jpg',  caption: 'Project demos' },                       // 9
+            { src: 'photos/gallery/12.png', caption: 'Fun' },                                // 10
+          ];
+          let currentGalleryIndex = 0;
+
+          // Takes a numeric index directly — no string-matching bug
+          function openLightbox(index) {
+            currentGalleryIndex = index;
+            setLightboxImage(currentGalleryIndex);
+            document.getElementById('gallery-lightbox').classList.add('open');
+            document.body.style.overflow = 'hidden';
+          }
+
+          function setLightboxImage(idx) {
+            const item = galleryItems[idx];
+            const img = document.getElementById('lightbox-img');
+            img.classList.remove('zoomed');
+            img.src = item.src;
+            img.animate([{opacity:0, scale:.94},{opacity:1, scale:1}], {duration:320, easing:'ease-out'});
+            img.alt = item.caption;
+            document.getElementById('lightbox-caption').textContent = item.caption;
+            document.getElementById('lightbox-counter').textContent = `${idx + 1} / ${galleryItems.length}`;
+          }
+
+          function closeLightbox() {
+            document.getElementById('gallery-lightbox').classList.remove('open');
+            document.getElementById('lightbox-img').classList.remove('zoomed');
+            document.body.style.overflow = '';
+          }
+
+          function prevImage() {
+            currentGalleryIndex = (currentGalleryIndex - 1 + galleryItems.length) % galleryItems.length;
+            setLightboxImage(currentGalleryIndex);
+          }
+
+          function nextImage() {
+            currentGalleryIndex = (currentGalleryIndex + 1) % galleryItems.length;
+            setLightboxImage(currentGalleryIndex);
+          }
+
+          function toggleZoom(img) {
+            img.classList.toggle('zoomed');
+          }
+
+          function handleLightboxClick(e) {
+            if (e.target === document.getElementById('gallery-lightbox')) closeLightbox();
+          }
+
+          document.addEventListener('keydown', e => {
+            const lb = document.getElementById('gallery-lightbox');
+            if (!lb.classList.contains('open')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') prevImage();
+            if (e.key === 'ArrowRight') nextImage();
+          });
+
+          // ---- Portrait video widget: toggle with pause/resume ----
+          const _videoIframeSrc = document.getElementById('portrait-video-iframe').src;
+          // Keep iframe src intact on load so the video preloads in the background
+          // while the widget remains visually hidden until the user opens it.
+          function toggleVideoWidget() {
+            const widget = document.getElementById('portrait-video-widget');
+            const tab = document.getElementById('video-toggle-tab');
+            const iframe = document.getElementById('portrait-video-iframe');
+            const isHidden = widget.classList.toggle('hidden-widget');
+            tab.classList.toggle('visible', isHidden);
+            if (isHidden) {
+              // Pause: clear src to stop playback
+              iframe.src = '';
+            } else {
+              // Resume: restore src (already buffered from preload)
+              iframe.src = _videoIframeSrc;
+            }
+          }
+          function closeVideoWidget() { toggleVideoWidget(); }
+        </script>
+
+        <!-- ===================== CONTACT ===================== -->
+        <section id="contact" class="sheet py-16 md:py-24 transition-colors duration-300">
+<div class="px-bg" data-speed="-0.4" style="background-image:url('photos/ud/hero.png')"></div>
+             <div class="absolute inset-0 z-0"></div>
+             <div class="container mx-auto px-6 relative z-10">
+                 <div class="text-center mb-12 md:mb-16 scroll-animate animate-up">
+                     <h2 class="text-3xl md:text-4xl font-bold text-white mb-3 relative inline-block">Contact Us
+                         <span class="absolute bottom-0 left-1/4 w-1/2 h-1 bg-violet-600 transform translate-y-2"></span>
+                     </h2>
+                     <p class="text-white mt-4">Let’s talk about your project and bring your ideas to life</p>
+                 </div>
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16">
+                     <div class="contact-info scroll-animate animate-left bg-black/5 p-6 sm:p-8 rounded-lg backdrop-blur-sm">
+                         <h3 class="text-2xl font-semibold mb-8 text-white">Contact Details</h3>
+                         <div class="flex items-start mb-6">
+                             <span class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-primary text-white mr-4 flex-shrink-0">
+                                 <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/map-pin.svg" class="h-6 w-6 filter invert" alt="Location"/>
+                             </span>
+                             <div>
+                                 <h4 class="font-semibold text-lg mb-1 text-white">Address</h4>
+                                 <p class="font-bold text-white">Cité Douzi, Bab Ezzouar, Algeria, 16024</p>
+                             </div>
+                         </div>
+                         <div class="flex items-start mb-6">
+                              <span class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-primary text-white mr-4 flex-shrink-0">
+                                  <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/mail.svg" class="h-6 w-6 filter invert" alt="Email"/>
+                              </span>
+                              <div>
+                                  <h4 class="font-semibold text-lg mb-1 text-white">Email</h4>
+                                  <a href="mailto:codeway.2024.dz@gmail.com" class="font-bold text-white hover:underline">codeway.2024.dz@gmail.com</a>
+                              </div>
+                         </div>
+                         <div class="flex items-start">
+                              <span class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-primary text-white mr-4 flex-shrink-0">
+                                   <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/phone.svg" class="h-6 w-6 filter invert" alt="Phone"/>
+                              </span>
+                              <div>
+                                  <h4 class="font-semibold text-lg mb-1 text-white">Phone</h4>
+                                  <p class="font-bold text-white">+213 791 982 441</p>
+                              </div>
+                         </div>
+                     </div>
+                     <div class="contact-form scroll-animate animate-up" style="animation-delay: 0.2s;">
+                         <form id="contact-form" action="https://formspree.io/f/movekgvn" method="POST">
+                             <div class="mb-4">
+                                 <label for="name" class="sr-only">Name</label>
+                                 <input type="text" id="name" name="name" placeholder="Your name" required class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow shadow-sm placeholder-gray-500">
+                             </div>
+                             <div class="mb-4">
+                                 <label for="email" class="sr-only">Email</label>
+                                 <input type="email" id="email" name="email" placeholder="Your email address" required class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow shadow-sm placeholder-gray-500">
+                             </div>
+                             <div class="mb-4">
+                                 <label for="subject" class="sr-only">Subject</label>
+                                 <input type="text" id="subject" name="subject" placeholder="Subject" class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow shadow-sm placeholder-gray-500">
+                             </div>
+                             <div class="mb-6">
+                                 <label for="message" class="sr-only">Message</label>
+                                 <textarea id="message" name="message" rows="5" placeholder="Your message" required class="w-full px-4 py-3 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow shadow-sm placeholder-gray-500"></textarea>
+                             </div>
+                             <button type="submit" class="inline-flex items-center justify-center w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                                 Send message
+                                 <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/send.svg" class="inline-block w-5 h-5 ml-1 filter invert" alt=""/>
+                             </button>
+                         </form>
+                     </div>
+                 </div>
+             </div>
+        </section>
+
+        <!-- ===================== PRESENT IMAGE ===================== -->
+        <section id="present-image">
+            <img src="photos/present/10.png" alt="" class="w-full block">
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 py-10 transition-colors duration-300">
+        <div class="container mx-auto px-6 text-center">
+            <a href="#" class="text-xl font-bold text-white hover:text-gray-200 transition-colors mb-4 inline-block">
+                CodeWay<span class="text-amber-300">.AI</span>
+            </a>
+            <nav class="flex justify-center flex-wrap gap-x-6 gap-y-2 mb-6">
+                <a href="#hero" class="hover:text-white transition-colors">Home</a>
+                <a href="#courses" class="hover:text-white transition-colors">Courses</a>
+                <a href="#about" class="hover:text-white transition-colors">About</a>
+                <a href="#benefits" class="hover:text-white transition-colors">Benefits</a>
+                <a href="#partners" class="hover:text-white transition-colors">Partners</a>
+                <a href="#gallery" class="hover:text-white transition-colors">Gallery</a>
+                <a href="#contact" class="hover:text-white transition-colors">Contact</a>
+            </nav>
+            <div class="orbs">
+<a class="orb" href="https://web.facebook.com/people/Code-Way/61557770593068/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" style="--bg:#1877f2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v2H6v4h3v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg></a>
+<a class="orb" href="https://www.instagram.com/codeway.ai1/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" style="--bg:linear-gradient(45deg,#f9a825,#e1306c,#833ab4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5zm0 2a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3zm5 3a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6zm5.5-4a1.3 1.3 0 110 2.6 1.3 1.3 0 010-2.6z"/></svg></a>
+<a class="orb" href="https://www.linkedin.com/company/code-waydz/posts/?feedView=all" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" style="--bg:#0a66c2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4v12H4zM6 3a2.3 2.3 0 110 4.6A2.3 2.3 0 016 3zm4 6h4v2c.6-1.200 2-2.300 4-2.300 3 0 4 2 4 5V21h-4v-6.500c0-1.500-.4-2.500-1.800-2.500-1.600 0-2.200 1.100-2.200 2.700V21h-4z"/></svg></a>
+</div>
+            <p class="text-sm">&copy; 2026 CodeWay.AI. Inspiring tomorrow’s innovators.</p>
+        </div>
+    </footer>
+
+    <script>
+      // Sync breadcrumb title in detail page
+      const origShowCourseDetail = showCourseDetail;
+      document.addEventListener('DOMContentLoaded', () => {
+        // patch: update breadcrumb
+        document.querySelectorAll('.curriculum-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const courseId = card.dataset.courseId;
+            const course = courses.find(c => c.id === courseId);
+            if (course) {
+              const bc = document.getElementById('cd-title-breadcrumb');
+              if (bc) bc.textContent = course.title;
+            }
+          });
+        });
+      });
+    </script>
+
+<script>
+(() => {
+  const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const pick = a => a[Math.random() * a.length | 0];
+  const strip = $('.marquee-content');
+  strip.innerHTML += strip.innerHTML;
+
+  // Hero: looking out from the bridge of a ship
+  const hero = $('#hero'), cv = $('#hero-canvas'), ctx = cv.getContext('2d');
+  const frame = $('#hero .frame'), cta = $('#hero .cta-hero');
+  const sky = document.createElement('canvas'), planet = document.createElement('canvas');
+  let W, H, R, mx = 0, my = 0, ex = 0, ey = 0, warp = still ? 0 : 1, engaged = false, burst = 0, last = performance.now();
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const glow = (g, x, y, r, rgb, a) => {
+    const f = g.createRadialGradient(x, y, 0, x, y, r);
+    f.addColorStop(0, `rgba(${rgb},${a})`); f.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = f; g.fillRect(x - r, y - r, r * 2, r * 2);
+  };
+  // Nebula and far stars, painted once per resize
+  const paintSky = () => {
+    sky.width = W + 80; sky.height = H + 80;
+    const g = sky.getContext('2d'), w = sky.width, h = sky.height;
+    g.fillStyle = '#04050f'; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'lighter';
+    glow(g, w * .22, h * .3, w * .42, '67,56,202', .34);
+    glow(g, w * .78, h * .2, w * .34, '126,34,206', .22);
+    glow(g, w * .1, h * .82, w * .32, '13,148,136', .2);
+    for (let i = 0; i < 90; i++) {
+      const t = Math.random();
+      glow(g, t * w, h * (.72 - t * .55) + rand(-.09, .09) * h, rand(24, 110),
+        pick(['99,102,241', '147,51,234', '56,189,248']), rand(.025, .07));
+    }
+    for (let i = 0; i < w * h / 2600; i++) {
+      g.fillStyle = `rgba(224,231,255,${rand(.12, .65)})`;
+      const d = Math.random() < .04 ? 1.8 : 1;
+      g.fillRect(Math.random() * w, Math.random() * h, d, d);
+    }
+  };
+  // A ringed planet lit from the upper left
+  const paintPlanet = r => {
+    R = Math.max(62, Math.min(190, Math.min(W, H) * .22));
+    const S = R * 4, c = S / 2, g = planet.getContext('2d');
+    planet.width = planet.height = S * r;
+    g.setTransform(r, 0, 0, r, 0, 0);
+    const ring = (from, to) => [[1.72, 7, .16], [1.58, 3, .42], [1.46, 9, .1], [1.34, 2, .3]].forEach(([k, lw, a]) => {
+      g.strokeStyle = `rgba(253,230,190,${a})`; g.lineWidth = lw * R / 160;
+      g.beginPath(); g.ellipse(c, c, R * k, R * k * .24, -.32, from, to); g.stroke();
+    });
+    const disc = () => { g.beginPath(); g.arc(c, c, R, 0, 7); };
+    const air = g.createRadialGradient(c, c, R * .96, c, c, R * 1.28);
+    air.addColorStop(0, 'rgba(96,165,250,.45)'); air.addColorStop(1, 'rgba(96,165,250,0)');
+    g.fillStyle = air; g.beginPath(); g.arc(c, c, R * 1.28, 0, 7); g.fill();
+    ring(Math.PI, Math.PI * 2);
+    const body = g.createRadialGradient(c - R * .55, c - R * .55, R * .05, c - R * .2, c - R * .2, R * 1.45);
+    body.addColorStop(0, '#bfdbfe'); body.addColorStop(.25, '#6366f1'); body.addColorStop(.62, '#27206b'); body.addColorStop(1, '#070719');
+    g.fillStyle = body; disc(); g.fill();
+    g.save(); disc(); g.clip();
+    for (let i = -6; i <= 6; i++) {
+      g.strokeStyle = i % 2 ? 'rgba(191,219,254,.09)' : 'rgba(7,7,25,.16)'; g.lineWidth = R * rand(.04, .12);
+      g.beginPath(); g.ellipse(c, c + i * R * .17, R * 1.25, R * .3, -.32, 0, Math.PI); g.stroke();
+    }
+    g.restore();
+    g.strokeStyle = 'rgba(224,242,254,.75)'; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(c, c, R - .7, Math.PI * .85, Math.PI * 1.68); g.stroke();
+    ring(0, Math.PI);
+  };
+  const size = () => {
+    const r = Math.min(devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * r; cv.height = H * r;
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+    paintSky(); paintPlanet(r);
+  };
+  const spawn = z => ({ x: rand(-1, 1), y: rand(-1, 1), z, c: pick(['#ffffff', '#ffffff', '#dbe4ff', '#f3e6c4']) });
+  const stars = Array.from({ length: innerWidth < 640 ? 140 : 300 }, () => spawn(rand(.06, 1)));
+  const fly = lag => {
+    const now = performance.now(), dt = still ? 0 : Math.min(.05, (now - last) / 1000), t = still ? 0 : now / 1000;
+    last = now;
+    warp += ((engaged || now < burst ? 1 : 0) - warp) * Math.min(1, dt * 1.4);
+    ex += (mx - ex) * Math.min(1, dt * 3); ey += (my - ey) * Math.min(1, dt * 3);
+    hero.classList.toggle('warping', warp > .25);
+    frame.style.setProperty('--lx', (ex * 10).toFixed(1) + 'px');
+    frame.style.setProperty('--ly', (ey * 6).toFixed(1) + 'px');
+
+    ctx.globalAlpha = 1;
+    ctx.drawImage(sky, -40 - ex * 16, -40 - ey * 12);
+
+    const cx = W / 2 - ex * 60, cy = H * .43 - ey * 40;
+    if (warp > .01) glow(ctx, cx, cy, Math.max(W, H) * .45, '96,165,250', warp * .2);
+    const speed = .018 + warp * .55 + Math.min(.4, Math.abs(lag) * .0015);
+    const roll = Math.sin(t * .11) * .045, cos = Math.cos(roll), sin = Math.sin(roll);
+    ctx.lineCap = 'round';
+    stars.forEach((star, i) => {
+      if ((star.z -= speed * dt) < .05) star = stars[i] = spawn(1);
+      const u = (star.x * cos - star.y * sin) * W * .3, v = (star.x * sin + star.y * cos) * W * .3;
+      const tail = star.z + .001 + speed * .11;
+      ctx.globalAlpha = clamp((1 - star.z) * 1.7);
+      ctx.strokeStyle = star.c;
+      ctx.lineWidth = .5 + (1 - star.z) * 1.8;
+      ctx.beginPath();
+      ctx.moveTo(cx + u / tail, cy + v / tail);
+      ctx.lineTo(cx + u / star.z + .1, cy + v / star.z);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    ctx.drawImage(planet, W * (W < 768 ? .86 : .875) - R * 2 - ex * 30, H - 172 - R * 2.25 - ey * 20 + Math.sin(t * .25) * 6, R * 4, R * 4);
+  };
+  size();
+  new ResizeObserver(() => {
+    if (cv.clientWidth === W && cv.clientHeight === H) return;
+    size(); fly(0);
+  }).observe(hero);
+
+  const lines = ['Next stop: Python', 'Charting your first app', 'Training a clever robot', 'Superpowers ready'];
+  const typed = $('#typed');
+  if (still) {
+    typed.textContent = lines[3];
+    fly(0);
+    return;
+  }
+  let line = 0, n = 0, dir = 1;
+  (function type() {
+    n += dir;
+    typed.textContent = lines[line].slice(0, n);
+    let wait = dir > 0 ? 70 : 30;
+    if (n >= lines[line].length) { dir = -1; wait = 1400; }
+    else if (n <= 0) { dir = 1; line = (line + 1) % lines.length; }
+    setTimeout(type, wait);
+  })();
+  hero.addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+  hero.addEventListener('pointerleave', () => { mx = my = 0; });
+  // Hovering or focusing the button engages the warp drive
+  ['pointerenter', 'focus'].forEach(type => cta.addEventListener(type, () => { engaged = true; }));
+  ['pointerleave', 'pointercancel', 'blur'].forEach(type => cta.addEventListener(type, () => { engaged = false; }));
+  cta.addEventListener('click', () => { burst = performance.now() + 900; });
+
+  // Depth layers for every section
+  const sheets = $$('.sheet');
+  const words = { courses: 'learn()', about: 'create()', benefits: 'grow()', gallery: 'build()', contact: 'join()' };
+  const add = (parent, cls, text, data, css) => {
+    const el = document.createElement('span');
+    el.className = cls; el.textContent = text; el.style.cssText = css;
+    el.setAttribute('aria-hidden', 'true');
+    Object.assign(el.dataset, data);
+    parent.append(el);
+  };
+  sheets.forEach((sheet, i) => {
+    if (words[sheet.id]) add(sheet, 'ghost', words[sheet.id], { speed: i % 2 ? .45 : -.45, axis: 'x' }, '');
+    [[3, 12, -.15, 2, 3], [91, 35, .25, 4, 0], [4, 74, .5, 6, 1]].forEach(([x, y, speed, rem, blur], j) =>
+      add(sheet, 'glyph', ['{ }', '</>', '( )', ';', '=>', '#'][(i + j) % 6], { speed, spin: speed * .15 },
+        `left:${x}%;top:${y}%;font-size:${rem}rem;filter:blur(${blur}px)`));
+  });
+  if (innerWidth >= 1024) $$('.curriculum-card').forEach((card, i) => { card.dataset.speed = i % 2 ? .12 : -.03; card.dataset.axis = 'top'; });
+  $$('.gallery-item img').forEach(img => img.dataset.speed = .05);
+
+  const layers = $$('[data-speed]'), closing = $('#present-image img');
+  let smooth = scrollY, force = true;
+  addEventListener('resize', () => { force = true; });
+  (function loop() {
+    smooth += (scrollY - smooth) * .1; // inertia
+    const lag = scrollY - smooth, vh = innerHeight, power = innerWidth < 768 ? .4 : 1;
+    if (smooth < hero.offsetHeight) fly(lag);
+    if (force || Math.abs(lag) > .2) {
+      force = false;
+      layers.forEach(el => {
+        const box = el.parentElement.getBoundingClientRect();
+        if (box.bottom < -300 || box.top > vh + 300) return;
+        const off = el.parentElement === hero ? -smooth : box.top + lag + box.height / 2 - vh / 2;
+        const { speed, axis, spin } = el.dataset, value = (off * speed * power).toFixed(1) + 'px';
+        if (axis === 'top') el.style.top = value;
+        else el.style.setProperty(axis === 'x' ? '--mx' : '--py', value);
+        if (spin) el.style.rotate = off * spin + 'deg';
+      });
+      // Each section sinks and fades while the next one slides over it
+      sheets.forEach(sheet => {
+        const box = sheet.getBoundingClientRect();
+        const exit = clamp(1 - (box.bottom + lag) / (vh * .5));
+        const enter = clamp((vh - box.top - lag) / (vh * .6));
+        const inner = sheet.querySelector(':scope > .container');
+        inner.style.translate = `0 ${exit * vh * .25}px`;
+        inner.style.scale = 1 - exit * .1;
+        inner.style.opacity = 1 - exit * .7;
+        sheet.style.borderTopLeftRadius = sheet.style.borderTopRightRadius = `${24 + (1 - enter) * 140}px`;
+      });
+      const end = closing.parentElement.getBoundingClientRect();
+      closing.style.translate = `0 ${-40 * (1 - clamp((vh - end.top - lag) / (end.height || 1)))}%`;
+      hero.style.setProperty('--fade', clamp(1 - smooth / (hero.offsetHeight * .8)));
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>
+<script>
+// Circle cursor: color depends on what is under it (object first, then section)
+(() => {
+  if (!matchMedia('(any-pointer: fine)').matches) return;
+  const dot = document.createElement('div');
+  dot.className = 'dot-cursor'; dot.setAttribute('aria-hidden', 'true');
+  document.body.append(dot);
+  const objects = [
+    ['input, textarea, select', '#14b8a6'],
+    ['button, [role="button"], .cta-hero', '#f43f5e'],
+    ['.curriculum-card', '#f97316'],
+    ['a', '#ec4899'],
+    ['img', '#06b6d4'],
+    ['h1, h2, h3', '#a855f7']
+  ];
+  const sections = { hero: '#facc15', courses: '#4f46e5', about: '#10b981', benefits: '#f59e0b', partners: '#0ea5e9', gallery: '#d946ef', contact: '#ef4444' };
+  const paint = el => {
+    if (!el) return;
+    const hit = objects.find(([q]) => el.closest(q));
+    const zone = el.closest(Object.keys(sections).map(id => '#' + id).join(','));
+    dot.style.setProperty('--cur', hit ? hit[1] : zone ? sections[zone.id] : el.closest('footer') ? '#84cc16' : '#6366f1');
+    dot.classList.toggle('big', !!el.closest('a, button, [role="button"], .curriculum-card'));
+  };
+  let x = 0, y = 0, px = 0, py = 0, vx = 0, vy = 0, press = 1, goal = 1, angle = 0;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Springy follow: stretches in the direction of travel, wobbles as it settles
+  (function follow() {
+    if (calm) { px = x; py = y; vx = vy = 0; }
+    else { vx = (vx + (x - px) * .28) * .62; vy = (vy + (y - py) * .28) * .62; px += vx; py += vy; }
+    const speed = Math.hypot(vx, vy), stretch = Math.min(speed / 45, .6);
+    if (speed > .5) angle = Math.atan2(vy, vx);
+    press += (goal - press) * .3;
+    dot.style.transform = `translate(${px}px,${py}px) rotate(${angle}rad) scale(${(1 + stretch) * press},${(1 - stretch * .55) * press})`;
+    requestAnimationFrame(follow);
+  })();
+  addEventListener('pointerdown', () => { goal = .55; });
+  ['pointerup', 'pointercancel', 'blur'].forEach(t => addEventListener(t, () => { goal = 1; }));
+  addEventListener('pointermove', e => {
+    const touch = e.pointerType === 'touch';
+    document.documentElement.classList.toggle('has-dot', !touch);
+    if (touch) { dot.style.opacity = 0; return; }
+    x = e.clientX; y = e.clientY;
+    if (dot.style.opacity !== '1') { px = x; py = y; }
+    dot.style.opacity = 1;
+    dot.classList.toggle('hide', !!e.target.closest('input, textarea, select'));
+    paint(e.target);
+  });
+  addEventListener('scroll', () => paint(document.elementFromPoint(x, y)), { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { dot.style.opacity = 0; });
+})();
+</script>
+</body>
+</html>
